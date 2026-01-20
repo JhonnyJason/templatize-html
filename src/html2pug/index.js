@@ -1,5 +1,4 @@
-
-import { parse, parseFragment } from 'parse5' // nodejs
+import { parseHTML } from 'linkedom'
 import { Pugifier } from './pugifier.js'
 
 const defaultOptions = {
@@ -29,7 +28,16 @@ export default function html2pug(sourceHtml, options = {}) {
     const pugifierOptions = { tabs, spaces, commas, doubleQuotes }
 
     // Parse HTML and convert to Pug
-    const doc = fragment ? parseFragment(html) : parse(html)
+    let doc
+    if (fragment) {
+        // For fragments, parse as full document and extract body children
+        // linkedom requires full document structure to populate body.childNodes
+        const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`)
+        doc = document.body
+    } else {
+        const { document } = parseHTML(html)
+        doc = document
+    }
     const pugifier = new Pugifier(doc, pugifierOptions)
     return pugifier.process()
 }

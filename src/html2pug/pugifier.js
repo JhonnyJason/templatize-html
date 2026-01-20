@@ -1,8 +1,8 @@
-const DOCUMENT_TYPE_NODE = '#documentType'
 const TEXT_NODE = '#text'
 const DIV_NODE = 'div'
 const COMMENT_NODE = '#comment'
 const COMMENT_NODE_PUG = '//'
+const DOCUMENT_TYPE_NODE_TYPE = 10  // Node.DOCUMENT_TYPE_NODE
 
 const hasSingleTextNodeChild = node => {
     return (
@@ -76,17 +76,19 @@ export class Pugifier {
    * Returns a Pug node name with all attributes set in parentheses.
    */
   getNodeWithAttributes(node) {
-    const { tagName, attrs } = node
+    const tagName = node.tagName?.toLowerCase()
+    const attrs = node.attributes
     const attributes = []
     let pugNode = tagName
 
-    if (!attrs) {
+    if (!attrs || attrs.length === 0) {
       return pugNode
     }
 
     // Add CSS selectors to pug node and append any element attributes to it
     for (const attr of attrs) {
-      const { name, value } = attr
+      const name = attr.name
+      const value = attr.value
 
       // Remove div tag if a selector is present (shorthand)
       // e.g. div#form() -> #form()
@@ -106,7 +108,9 @@ export class Pugifier {
           // Add escaped single quotes (\') to attribute values
           const val = value.replace(/'/g, "\\'")
           const quote = this.quoteStyle
-          attributes.push(val ? `${name}=${quote}${val}${quote}` : name)
+          // Collapse boolean attributes (e.g., disabled="disabled" -> disabled)
+          const isBooleanAttr = val && name === value
+          attributes.push(val && !isBooleanAttr ? `${name}=${quote}${val}${quote}` : name)
           break
         }
       }
@@ -141,7 +145,10 @@ export class Pugifier {
 
     // Create a multiline node
     const indentChild = this.getIndent(level + 1)
-    const multiline = lines.map(line => `${indentChild}${line}`).join('\n')
+    const multiline = lines.map(line => {
+      // For whitespace-only lines, just use pug indent (don't preserve HTML whitespace)
+      return line.trim() ? `${indentChild}${line}` : indentChild
+    }).join('\n')
 
     return `${result}${blockChar}\n${multiline}`
   }
@@ -174,10 +181,11 @@ export class Pugifier {
    */
   createText(node, level) {
     const indent = this.getIndent(level)
-    const visibleValue = node.value.replace(/\s/g, "")
+    const value = node.nodeValue || ''
+    const visibleValue = value.replace(/\s/g, "")
 
     // Omit non-visible textElements
-    if(visibleValue) { return `${indent}| ${node.value}` }
+    if(visibleValue) { return `${indent}| ${value}` }
 
     // old Code artifact
     // Omit line breaks between HTML elements
@@ -194,15 +202,18 @@ export class Pugifier {
     const pugNode = this.getNodeWithAttributes(node)
 
     const value = hasSingleTextNodeChild(node)
-      ? node.childNodes[0].value
-      : node.value
+      ? node.childNodes[0].nodeValue
+      : (node.nodeValue || '')
 
     return this.formatPugNode(pugNode, value, level)
   }
 
   parseNode(node, level) {
+    // Check for doctype by nodeType (more reliable with DOM API)
+    if (node.nodeType === DOCUMENT_TYPE_NODE_TYPE) {
+      return this.createDoctype(node, level)
+    }
     switch (node.nodeName) {
-      case DOCUMENT_TYPE_NODE: return this.createDoctype(node, level)
       case COMMENT_NODE: return this.createComment(node, level)
       case TEXT_NODE: return this.createText(node, level)
       default: return this.createElement(node, level)
