@@ -1,0 +1,40 @@
+{
+    "name": "templatize-html",
+    "version": "0.1.0",
+    "description": "CLI tool to decompose static HTML into templatized artifacts for Pug-based frontend build systems",
+    "type": "module",
+    "bin": {
+        "templatize-html": "./index.js"
+    },
+    "main": "./index.js",
+    "files": [
+        "index.js",
+        "src"
+    ],
+    "keywords": [
+        "html",
+        "static-html",
+        "templatization",
+        "template",
+        "pug",
+        "thingy",
+        "cli"
+    ],
+    "author": "Lenard Frommelt lenard@frommelt.dev",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/JhonnyJason/templatize-html.git"
+    },
+    "bugs": {
+        "url": "https://github.com/JhonnyJason/templatize-html/issues"
+    },
+    "homepage": "https://github.com/JhonnyJason/templatize-html/blob/master/README.md",
+    "license": "CC0-1.0",
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "dependencies": {
+        "linkedom": "^0.18.0",
+        "mustache": "^4.2.0"
+    }
+}
