@@ -29,6 +29,11 @@ Exported API:
 - readInputFile() - reads HTML input file
 - writeScript(content) - writes script if changed, returns boolean
 - writeStyle(content) - writes style if changed, returns boolean
+- writeHeadMustache(content) - writes document-head.mustache
+- writeBodyMustache(content) - writes body.mustache
+- writeStaticContent(content) - writes static content JSON
+- writeMappingsFile(fileName, content) - writes to mappings dir
+- writeDynamicContentFile(fileName, content) - writes to dynamic content dir
 
 ###########################################################*/
 
@@ -138,6 +143,56 @@ export const writeScript = (content) => {
  */
 export const writeStyle = (content) => {
     return writeFileIfChanged(pth.getStylePath(), content)
+}
+
+/**
+ * Write document head mustache template if changed
+ * @param {string} content
+ * @returns {boolean} true if written, false if unchanged
+ */
+export const writeHeadMustache = (content) => {
+    return writeFileIfChanged(pth.getDocumentHeadMustachePath(), content)
+}
+
+/**
+ * Write body mustache template if changed
+ * @param {string} content
+ * @returns {boolean} true if written, false if unchanged
+ */
+export const writeBodyMustache = (content) => {
+    return writeFileIfChanged(pth.getBodyMustachePath(), content)
+}
+
+/**
+ * Write static content JSON if changed
+ * @param {object} content
+ * @returns {boolean} true if written, false if unchanged
+ */
+export const writeStaticContent = (content) => {
+    const json = JSON.stringify(content, null, 4)
+    return writeFileIfChanged(pth.getStaticContentPath(), json)
+}
+
+/**
+ * Write a mappings file (e.g., meta.json) if changed
+ * @param {string} fileName
+ * @param {object} content
+ * @returns {boolean} true if written, false if unchanged
+ */
+export const writeMappingsFile = (fileName, content) => {
+    const json = JSON.stringify(content, null, 4)
+    return writeFileIfChanged(pth.getMappingsPath(fileName), json)
+}
+
+/**
+ * Write a dynamic content file if changed
+ * @param {string} fileName
+ * @param {object} content
+ * @returns {boolean} true if written, false if unchanged
+ */
+export const writeDynamicContentFile = (fileName, content) => {
+    const json = JSON.stringify(content, null, 4)
+    return writeFileIfChanged(pth.getDynamicContentPath(fileName), json)
 }
 
 //#endregion
